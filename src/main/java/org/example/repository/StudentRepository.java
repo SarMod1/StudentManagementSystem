@@ -15,8 +15,6 @@ public class StudentRepository {
 
     private final Logger logger = LoggerFactory.getLogger(StudentRepository.class);
 
-    private final Connection con;
-
     private PreparedStatement createStudentStatement;
     private PreparedStatement findAllStudentsStatement;
     private PreparedStatement findStudentByIdStatement;
@@ -26,7 +24,6 @@ public class StudentRepository {
     private PreparedStatement updateStudentEmailByIdStatement;
 
     public StudentRepository(Connection con) {
-        this.con = con;
 
         try{
             createStudentStatement = con.prepareStatement(
