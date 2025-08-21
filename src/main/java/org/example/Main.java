@@ -4,9 +4,7 @@ import org.example.config.DataBaseConfig;
 import org.example.model.StudentEntity;
 import org.example.repository.StudentRepository;
 import org.example.util.ExcelExporter;
-import org.example.util.ExcelImporter;
 import org.example.util.ExcelSummaryExporter;
-import org.example.util.StudentPagination;
 
 import java.io.IOException;
 import java.sql.Connection;
@@ -53,13 +51,24 @@ public class Main {
                 "studentsAbove9_25.xlsx");
 
         // Pagination
-        StudentPagination.listStudentsPaginated(allStudents, 2);
+//        StudentPagination.listStudentsPaginated(allStudents, 2);
 
         // Excel Importer Feature
 //        ExcelImporter.importStudentsFromExcel("studentsAbove9_25.xlsx", studentRepository);
 
         // Excel Summary Exporter
         ExcelSummaryExporter.generateSummary(studentRepository, "summary.xlsx");
+
+        try{
+            List<StudentEntity> filtered = studentRepository.dynamicSearch("S", 5.0, 60);
+
+            System.out.println("Students who matched dynamic search:");
+            for( StudentEntity s : filtered){
+                System.out.println(s);
+            }
+        } catch (Exception e){
+            e.printStackTrace();
+        }
     }
 
 }
