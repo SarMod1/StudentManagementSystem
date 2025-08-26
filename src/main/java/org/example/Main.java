@@ -3,8 +3,9 @@ package org.example;
 import org.example.config.DataBaseConfig;
 import org.example.model.StudentEntity;
 import org.example.repository.StudentRepository;
-import org.example.util.ExcelExporter;
-import org.example.util.ExcelSummaryExporter;
+import org.example.util.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.sql.Connection;
@@ -13,6 +14,9 @@ import java.util.List;
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
+
+    private static final Logger logger = LoggerFactory.getLogger(Main.class);
+
     public static void main(String[] args) throws IOException {
         Connection connection = DataBaseConfig.GET_INSTANCE().getConnection();
         StudentRepository studentRepository = new StudentRepository(connection);
@@ -28,43 +32,53 @@ public class Main {
 //                "andrtomozei@publicissapient.com", 26, Date.valueOf("2018-03-18"), 9.17));
 
         // Testing some basic Features
-        System.out.println("Studenți care contin in nume 'Sar':");
+        // Searching using specific field : name
+        logger.info("Studenți care contin in nume 'Sar':");
         studentRepository.searchStudentsByName("Sar")
-                .forEach(System.out::println);
+                .forEach(student -> logger.info(student.toString()));
+
+        // Updating email field based on ID
         studentRepository.updateStudentEmailById(4, "andreitomo@publicissapient.com");
 
-        System.out.println("Studenți mai mari de 25 ani:");
-        studentRepository.filterStudentsOlderThan(25)
-                .forEach(System.out::println);
+        // Filtering lines based on specific condition: minimum age
+        logger.info("Studenți mai mari de 25 ani:");
+        Service.filterStudentsOlderThan(studentRepository, 25)
+                .forEach(student -> logger.info(student.toString()));
 
-        System.out.println("Studenți sortați după notă:");
-        studentRepository.sortStudentsByGrade()
-                .forEach(System.out::println);
+        // Sorting lines based on specific field : grade
+        logger.info("Studenți sortați după notă:");
+        Service.sortStudentsByGrade(studentRepository)
+                .forEach(student -> logger.info(student.toString()));
 
-        System.out.println("Media notelor:");
-        System.out.println(studentRepository.calculateAverageGrade());
+        // Calculating average value for grade field
+        double avgGrade = Service.calculateAverageGrade(studentRepository);
+        logger.info("Media notelor: {}", avgGrade);
 
-        // Excel Export Feature
+        // Excel Export Feature - export all db
+        //                      - export only those with grade above fixed limit
         List<StudentEntity> allStudents = studentRepository.getAllStudents();
         ExcelExporter.exportAllStudents(allStudents, "students.xlsx");
         ExcelExporter.exportStudentsWithGradesAbove(allStudents, 9.25,
                 "studentsAbove9_25.xlsx");
 
         // Pagination
-//        StudentPagination.listStudentsPaginated(allStudents, 2);
+        StudentPagination.listStudentsPaginated(allStudents, 2);
 
         // Excel Importer Feature
-//        ExcelImporter.importStudentsFromExcel("studentsAbove9_25.xlsx", studentRepository);
+        ExcelImporter.importStudentsFromExcel("studentsAbove9_25.xlsx",
+                studentRepository);
 
         // Excel Summary Exporter
-        ExcelSummaryExporter.generateSummary(studentRepository, "summary.xlsx");
+        ExcelSummaryExporter.generateSummary(studentRepository,
+                "summary.xlsx");
 
         try{
-            List<StudentEntity> filtered = studentRepository.dynamicSearch("S", 5.0, 60);
+            List<StudentEntity> filtered = Service.dynamicSearch(
+                    "S", 5.0, 60);
 
-            System.out.println("Students who matched dynamic search:");
+            logger.info("Students who matched dynamic search:");
             for( StudentEntity s : filtered){
-                System.out.println(s);
+                logger.info(s.toString());
             }
         } catch (Exception e){
             e.printStackTrace();

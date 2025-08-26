@@ -27,7 +27,7 @@ public class ExcelSummaryExporter {
         row.createCell(0).setCellValue("Total Students");
         row.createCell(1).setCellValue(students.size());
 
-        double avgGrade = repository.calculateAverageGrade();
+        double avgGrade = Service.calculateAverageGrade(repository);
         row = sheet.createRow(rowIndex++);
         row.createCell(0).setCellValue("Average Grade");
         row.createCell(1).setCellValue(avgGrade);
